@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>For You ❤️ - Just Tap YES</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* prevent text selection while tapping */
+            -webkit-tap-highlight-color: transparent; /* remove grey tap flash on mobile */
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #ff9a9e 0%, #fad0c4 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, 'Comic Neue', cursive;
+            padding: 16px;
+            margin: 0;
+            overflow-x: hidden;
+            touch-action: pan-y pinch-zoom; /* allow vertical scroll but prevent horizontal while fleeing works fine */
+        }
+
+        /* main card — bigger touch area */
+        .love-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border-radius: 64px;
+            padding: 1.8rem 1.5rem 2.2rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.6);
+            text-align: center;
+            width: 100%;
+            max-width: 580px;
+            transition: all 0.2s ease;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #c63b4e, #ff758c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.35rem;
+            font-weight: 800;
+        }
+
+        .sub {
+            font-size: 1.1rem;
+            color: #b13e4f;
+            background: #fff0f0e6;
+            display: inline-block;
+            padding: 0.35rem 1.2rem;
+            border-radius: 60px;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.02), 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        /* I LOVE YOU message box */
+        .message-box {
+            background: #fff0f5;
+            border-radius: 60px;
+            padding: 1.2rem 1rem;
+            margin: 1.5rem 0;
+            transition: all 0.3s cubic-bezier(0.34, 1.2, 0.64, 1);
+            transform: scale(0.95);
+            opacity: 0;
+            visibility: hidden;
+            box-shadow: 0 12px 22px rgba(0,0,0,0.1);
+            border: 1px solid #ffb7c5;
+        }
+
+        .message-box.show {
+            transform: scale(1);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .love-text {
+            font-size: 2.4rem;
+            font-weight: bold;
+            letter-spacing: 3px;
+            background: linear-gradient(120deg, #e94e6d, #ff7b9c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-block;
+        }
+
+        .heart-emoji {
+            font-size: 2.7rem;
+            display: inline-block;
+            animation: heartbeat 1.4s infinite;
+            margin: 0 4px;
+        }
+
+        /* button container — relative for absolute NO button */
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 1.8rem;
+            margin-top: 1.8rem;
+            position: relative;
+            min-height: 120px;
+        }
+
+        /* base button style — bigger for fat fingers */
+        .btn {
+            border: none;
+            font-size: 1.8rem;
+            font-weight: bold;
+            padding: 14px 38px;
+            border-radius: 80px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 8px 0 rgba(0, 0, 0, 0.1);
+            font-family: inherit;
+            letter-spacing: 1px;
+            touch-action: manipulation;
+        }
+
+        .btn-yes {
+            background: #e84363;
+            color: white;
+            border-bottom: 4px solid #a12c44;
+            transform: translateY(-2px);
+        }
+
+        .btn-yes:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        /* NO BUTTON — it's going to run away */
+        .btn-no {
+            background: #7f8c8d;
+            color: white;
+            border-bottom: 4px solid #4a5a5c;
+            position: relative;
+            transition: left 0.12s cubic-bezier(0.2, 0.95, 0.4, 1.1), top 0.12s cubic-bezier(0.2, 0.95, 0.4, 1.1);
+            cursor: pointer;
+            z-index: 15;
+            touch-action: none; /* prevent scroll interference while trying to tap NO */
+        }
+
+        /* heartbeat animation */
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); text-shadow: 0 0 8px #ffb7c5; }
+            100% { transform: scale(1); }
+        }
+
+        /* responsive: even larger on small screens */
+        @media (max-width: 550px) {
+            .love-card {
+                padding: 1.4rem 1.2rem 2rem;
+                border-radius: 48px;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+            .btn {
+                font-size: 1.6rem;
+                padding: 12px 32px;
+            }
+            .love-text {
+                font-size: 2rem;
+            }
+            .heart-emoji {
+                font-size: 2.2rem;
+            }
+            .sub {
+                font-size: 0.95rem;
+            }
+            .button-group {
+                min-height: 110px;
+                gap: 1rem;
+            }
+        }
+
+        /* even smaller devices */
+        @media (max-width: 450px) {
+            .btn {
+                font-size: 1.4rem;
+                padding: 10px 26px;
+            }
+            .love-card {
+                padding: 1.2rem;
+            }
+        }
+
+        footer {
+            margin-top: 22px;
+            font-size: 0.75rem;
+            color: #b14e64;
+            opacity: 0.85;
+        }
+    </style>
+</head>
+<body>
+
+<div class="love-card" id="loveCard">
+    <h1>💖 My Love 💖</h1>
+    <div class="sub">Just tap YES — I promise 💕</div>
+
+    <!-- I LOVE YOU message container -->
+    <div id="loveMessage" class="message-box">
+        <span class="heart-emoji">❤️</span>
+        <span class="love-text">I LOVE YOU</span>
+        <span class="heart-emoji">❤️</span>
+        <div style="font-size: 1rem; margin-top: 8px; color:#d44b6c; font-weight:500;">You mean everything to me 💗</div>
+    </div>
+
+    <div class="button-group" id="buttonGroup">
+        <button class="btn btn-yes" id="yesBtn">✅ YES</button>
+        <button class="btn btn-no" id="noBtn">❌ NO</button>
+    </div>
+    <footer>✨ Try to tap NO — watch it magically escape ✨</footer>
+</div>
+
+<script>
+    (function() {
+        // DOM elements
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const loveMessageDiv = document.getElementById('loveMessage');
+        const buttonGroup = document.getElementById('buttonGroup');
+        const card = document.querySelector('.love-card');
+
+        // ---- Show "I LOVE YOU" message with mobile-friendly feedback ----
+        function showLoveMessage() {
+            loveMessageDiv.classList.remove('show');
+            // force reflow for smooth animation
+            void loveMessageDiv.offsetWidth;
+            loveMessageDiv.classList.add('show');
+            
+            // flash background effect
+            card.style.transition = 'background 0.25s';
+            card.style.backgroundColor = '#ffeef2';
+            setTimeout(() => {
+                card.style.backgroundColor = '';
+            }, 400);
+            
+            // happy bounce on YES button
+            yesBtn.style.transform = 'scale(1.07) translateY(-2px)';
+            setTimeout(() => {
+                yesBtn.style.transform = '';
+            }, 200);
+            
+            // optional: subtle vibration if supported (just for fun)
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+        }
+        
+        // YES click/tap handler
+        yesBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showLoveMessage();
+        });
+        
+        // ---------- NO BUTTON: RUNAWAY LOGIC (optimized for touch + mouse) ----------
+        // Make buttonGroup relative container for absolute NO button
+        buttonGroup.style.position = 'relative';
+        noBtn.style.position = 'absolute';
+        noBtn.style.margin = '0';
+        
+        // Helper: safe boundaries inside buttonGroup
+        function getSafePosition(desiredLeft, desiredTop, btnW, btnH, parentRect) {
+            const minX = 8;
+            const maxX = parentRect.width - btnW - 8;
+            const minY = 8;
+            const maxY = parentRect.height - btnH - 8;
+            let safeLeft = Math.min(maxX, Math.max(minX, desiredLeft));
+            let safeTop = Math.min(maxY, Math.max(minY, desiredTop));
+            return { left: safeLeft, top: safeTop };
+        }
+        
+        // Set initial position (next to YES button)
+        function setNoBtnInitialPosition() {
+            if (!buttonGroup || !noBtn || !yesBtn) return;
+            const groupRect = buttonGroup.getBoundingClientRect();
+            const yesRect = yesBtn.getBoundingClientRect();
+            let leftPos = (yesRect.right - groupRect.left) + 20;
+            let topPos = 0;
+            if (leftPos + noBtn.offsetWidth > groupRect.width) {
+                leftPos = groupRect.width - noBtn.offsetWidth - 12;
+            }
+            if (leftPos < 8) leftPos = 8;
+            noBtn.style.left = leftPos + 'px';
+            noBtn.style.top = topPos + 'px';
+        }
+        
+        // Random jump within container (full teleport)
+        function jumpNoButtonRandom() {
+            if (!noBtn || !buttonGroup) return;
+            const groupRect = buttonGroup.getBoundingClientRect();
+            if (groupRect.width <= 0) return;
+            const btnW = noBtn.offsetWidth;
+            const btnH = noBtn.offsetHeight;
+            const maxLeft = groupRect.width - btnW - 12;
+            const maxTop = groupRect.height - btnH - 12;
+            let randLeft = Math.random() * (maxLeft - 20) + 10;
+            let randTop = Math.random() * (maxTop - 20) + 10;
+            randLeft = Math.min(maxLeft, Math.max(8, randLeft));
+            randTop = Math.min(maxTop, Math.max(8, randTop));
+            noBtn.style.left = randLeft + 'px';
+            noBtn.style.top = randTop + 'px';
+            // tiny playful shake on YES
+            yesBtn.style.transform = 'translateX(3px)';
+            setTimeout(() => { if (yesBtn) yesBtn.style.transform = ''; }, 100);
+        }
+        
+        // Flee from a given point (touch or mouse)
+        function fleeFromPoint(clientX, clientY) {
+            if (!noBtn || !buttonGroup) return false;
+            const btnRect = noBtn.getBoundingClientRect();
+            const groupRect = buttonGroup.getBoundingClientRect();
+            if (groupRect.width === 0) return false;
+            
+            const btnCenterX = (btnRect.left + btnRect.right) / 2;
+            const btnCenterY = (btnRect.top + btnRect.bottom) / 2;
+            let dx = btnCenterX - clientX;
+            let dy = btnCenterY - clientY;
+            const distance = Math.hypot(dx, dy);
+            
+            // If closer than 100px (on phone, that's generous), RUN!
+            if (distance < 100) {
+                if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) {
+                    dx = (Math.random() - 0.5) * 15;
+                    dy = (Math.random() - 0.5) * 15;
+                }
+                const len = Math.hypot(dx, dy);
+                const normX = dx / len;
+                const normY = dy / len;
+                // stronger flee for touch devices
+                let force = Math.min(160, (100 - distance) * 2.4 + 50);
+                let newLeftRaw = (btnRect.left - groupRect.left) + normX * force;
+                let newTopRaw = (btnRect.top - groupRect.top) + normY * force;
+                const btnW = noBtn.offsetWidth;
+                const btnH = noBtn.offsetHeight;
+                const parentRect = buttonGroup.getBoundingClientRect();
+                const safe = getSafePosition(newLeftRaw, newTopRaw, btnW, btnH, parentRect);
+                noBtn.style.left = safe.left + 'px';
+                noBtn.style.top = safe.top + 'px';
+                return true;
+            }
+            return false;
+        }
+        
+        // Mouse move handler (desktop)
+        function handleMouseMove(e) {
+            fleeFromPoint(e.clientX, e.clientY);
+        }
+        
+        // Touch move handler (mobile) — prevents page scroll while avoiding NO
+        function handleTouchMove(e) {
+            const touch = e.touches[0];
+            if (touch) {
+                fleeFromPoint(touch.clientX, touch.clientY);
+            }
+            // we don't call preventDefault globally because we still want vertical scroll if needed,
+            // but to make fleeing smooth, we call preventDefault only if needed (but careful). 
+            // We'll only prevent if user is near NO? safer to let it scroll but flee works anyway.
+            // However for optimal experience we prevent only when NO is moving heavily? Not needed.
+        }
+        
+        // When finger/mouse ENTERS NO button -> immediate teleport!
+        function handleNoBtnEnter(e) {
+            e.preventDefault();
+            jumpNoButtonRandom();
+        }
+        
+        // Special touchstart on NO: block tap and jump away
+        function handleNoBtnTouchStart(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            jumpNoButtonRandom();
+            return false;
+        }
+        
+        // Block any click/tap on NO
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            jumpNoButtonRandom();
+            return false;
+        });
+        
+        // block mousedown (desktop)
+        noBtn.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            jumpNoButtonRandom();
+        });
+        
+        // Global listeners for mouse / touch moving
+        document.body.addEventListener('mousemove', handleMouseMove);
+        document.body.addEventListener('touchmove', handleTouchMove, { passive: false });
+        
+        // Additional touchstart anywhere to protect if finger starts near NO? 
+        // Also ensure NO button gets instant flee when finger lands on it
+        noBtn.addEventListener('touchstart', handleNoBtnTouchStart);
+        noBtn.addEventListener('mouseenter', handleNoBtnEnter);
+        
+        // Ensure that on window resize, button stays inside bounds
+        window.addEventListener('resize', () => {
+            if (!noBtn || !buttonGroup) return;
+            const groupRect = buttonGroup.getBoundingClientRect();
+            const currentLeft = parseFloat(noBtn.style.left);
+            const currentTop = parseFloat(noBtn.style.top);
+            if (!isNaN(currentLeft) && !isNaN(currentTop)) {
+                const btnW = noBtn.offsetWidth;
+                const btnH = noBtn.offsetHeight;
+                const safe = getSafePosition(currentLeft, currentTop, btnW, btnH, groupRect);
+                noBtn.style.left = safe.left + 'px';
+                noBtn.style.top = safe.top + 'px';
+            } else {
+                setNoBtnInitialPosition();
+            }
+        });
+        
+        // Also after any orientation change (helps mobile)
+        window.addEventListener('orientationchange', () => {
+            setTimeout(() => {
+                if (!noBtn) return;
+                const groupRect = buttonGroup.getBoundingClientRect();
+                const leftVal = parseFloat(noBtn.style.left);
+                const topVal = parseFloat(noBtn.style.top);
+                if (!isNaN(leftVal) && !isNaN(topVal)) {
+                    const btnW = noBtn.offsetWidth;
+                    const btnH = noBtn.offsetHeight;
+                    const safe = getSafePosition(leftVal, topVal, btnW, btnH, groupRect);
+                    noBtn.style.left = safe.left + 'px';
+                    noBtn.style.top = safe.top + 'px';
+                } else {
+                    setNoBtnInitialPosition();
+                }
+            }, 30);
+        });
+        
+        // Initialize position and hide message by default
+        function init() {
+            setNoBtnInitialPosition();
+            loveMessageDiv.classList.remove('show');
+        }
+        
+        init();
+        
+        // Little heartbeat effect on YES button periodically (fun)
+        setInterval(() => {
+            if (yesBtn && !yesBtn.matches(':active')) {
+                yesBtn.style.transform = 'translateY(-2px)';
+            }
+        }, 900);
+        
+        // Set friendly tooltips (mobile shows on long press, but fine)
+        noBtn.setAttribute('title', 'Nice try, but I’ll run away! 😘');
+        yesBtn.setAttribute('title', 'Tap me sweetheart 💖');
+        
+        // Ensure the NO button never overlaps YES awkwardly at start
+        setTimeout(() => {
+            const groupRect = buttonGroup.getBoundingClientRect();
+            const noRect = noBtn.getBoundingClientRect();
+            const yesRect = yesBtn.getBoundingClientRect();
+            // if they overlap too much, reposition NO
+            if (Math.abs(noRect.left - yesRect.right) < 30 && Math.abs(noRect.top - yesRect.top) < 50) {
+                jumpNoButtonRandom();
+            }
+        }, 100);
+        
+        console.log('💕 Mobile-ready: NO button will run from taps!');
+    })();
+</script>
+</body>
+</html>
